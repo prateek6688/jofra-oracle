@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #070b11;
+  --bg-surface: #0e1520;
+  --bg-surface-elevated: #141d2b;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-pitch: #10b981;
+  --accent-pitch-soft: rgba(16, 185, 129, 0.14);
+  --accent-gold: #f59e0b;
+  --accent-gold-soft: rgba(245, 158, 11, 0.14);
+  --accent-x: #38bdf8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.14), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(56, 189, 248, 0.08), transparent);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background-color: rgba(16, 185, 129, 0.3);
+    color: #ffffff;
+  }
+}
+
+/* Ensure react-tweet embeds sit cleanly inside our dark cricket-twitter cards */
+.jofra-tweet-embed .react-tweet-theme {
+  --tweet-bg-color: #0b111a;
+  --tweet-bg-color-hover: #0e1622;
+  --tweet-border: 1px solid rgba(148, 163, 184, 0.16);
+  --tweet-container-margin: 0;
+  --tweet-font-family: inherit;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Subtle horizontal scrollbars for mobile chip rails & tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Stadium pitch grid subtle background utility */
+.pitch-grid {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+}
