@@ -39,6 +39,23 @@ Match live cricket news and chaotic match moments to Jofra Archer's eerily proph
    curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/ingest-rss
    ```
 
+## Self-Hosted Historical Backfill (No Apify)
+To collect older tweets (e.g. `2012-2019`) locally using your own logged-in X session in a visible browser window:
+1. Install Chromium for Playwright once:
+   ```bash
+   npx playwright install chromium
+   ```
+2. Run the backfill script (log in manually when the window opens; saves incrementally after every window):
+   ```bash
+   npm run scrape:playwright -- --since 2012-01-01 --until 2020-01-01 --step-months 6
+   ```
+   Output is written to `data/jofra_playwright.json` (gitignored, along with `.playwright-x-profile/`).
+3. Ingest only the new tweets into Supabase and refresh classics:
+   ```bash
+   npm run ingest:tweets
+   npm run seed:classics
+   ```
+
 ## GitHub Actions Cron Setup
 Add two repository secrets in GitHub → Settings → Secrets and variables → Actions:
 - `VERCEL_APP_URL` — your deployed Vercel URL (e.g., `https://jofra-oracle.vercel.app`)

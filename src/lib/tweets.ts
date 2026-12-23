@@ -5,27 +5,34 @@ import { getSupabasePublic } from "./supabase/public";
 import { JOFRA_HANDLE } from "./constants";
 import { getTweetUrl } from "./utils";
 
+interface FxTwitterPayload {
+  id?: string;
+  url?: string;
+  text?: string;
+  created_at?: string;
+  created_timestamp?: number;
+  likes?: number;
+  retweets?: number;
+  reposts?: number;
+  replies?: number;
+  author?: {
+    name?: string;
+    screen_name?: string;
+    avatar_url?: string;
+  };
+  media?: {
+    photos?: Array<{ url?: string }>;
+  };
+}
+
 interface FxTwitterResponse {
   code?: number;
   message?: string;
-  tweet?: {
-    id?: string;
-    url?: string;
-    text?: string;
-    created_at?: string;
-    created_timestamp?: number;
-    likes?: number;
-    retweets?: number;
-    replies?: number;
-    author?: {
-      name?: string;
-      screen_name?: string;
-      avatar_url?: string;
-    };
-    media?: {
-      photos?: Array<{ url?: string }>;
-    };
-  };
+  /** v2 endpoint (/2/status/{id}) returns `status` */
+  status?: FxTwitterPayload;
+  /** v1 endpoint (/{handle}/status/{id}) returns `tweet` */
+  tweet?: FxTwitterPayload;
+  author?: FxTwitterPayload["author"];
 }
 
 function fromReactTweet(tweet: Awaited<ReturnType<typeof getReactTweet>>): SyndicationTweet | null {
@@ -64,9 +71,10 @@ export async function fetchFromFxTwitter(
     if (!res.ok) return null;
 
     const json = (await res.json()) as FxTwitterResponse;
-    const t = json.tweet;
+    const t = json.status ?? json.tweet;
     if (!t || !t.text) return null;
 
+    const author = t.author ?? json.author;
     const createdIso = t.created_timestamp
       ? new Date(t.created_timestamp * 1000).toISOString()
       : t.created_at;
@@ -76,16 +84,16 @@ export async function fetchFromFxTwitter(
       text: t.text,
       created_at: createdIso,
       likes_count: t.likes ?? 0,
-      retweets_count: t.retweets ?? 0,
+      retweets_count: t.reposts ?? t.retweets ?? 0,
       replies_count: t.replies ?? 0,
-      author_name: t.author?.name ?? "Jofra Archer",
-      author_handle: t.author?.screen_name ?? JOFRA_HANDLE,
-      avatar_url: t.author?.avatar_url,
-      url: t.url ?? getTweetUrl(tweetId, t.author?.screen_name ?? JOFRA_HANDLE),
+      author_name: author?.name ?? "Jofra Archer",
+      author_handle: author?.screen_name ?? JOFRA_HANDLE,
+      avatar_url: author?.avatar_url,
+      url: t.url ?? getTweetUrl(tweetId, author?.screen_name ?? JOFRA_HANDLE),
       source: "fxtwitter",
       media_urls:
         t.media?.photos?.map((p) => p.url).filter((u): u is string => Boolean(u)) ?? [],
-      raw: json.tweet,
+      raw: t,
     };
   } catch {
     return null;

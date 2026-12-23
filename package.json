@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "ingest:tweets": "tsx scripts/ingest-tweets.ts",
-    "seed:classics": "tsx scripts/seed-classics.ts"
+    "seed:classics": "tsx scripts/seed-classics.ts",
+    "scrape:playwright": "tsx scripts/scrape-playwright.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
@@ -25,6 +26,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "dotenv": "^16.5.0",
+    "playwright": "^1.66.1",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.0",
     "tsx": "^4.19.3",

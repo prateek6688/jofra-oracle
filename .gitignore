@@ -23,6 +23,9 @@ yarn-error.log*
 /data/
 data/
 
+# Local Playwright browser profile (X session cookies - never commit)
+.playwright-x-profile/
+
 # Vercel
 .vercel
 
